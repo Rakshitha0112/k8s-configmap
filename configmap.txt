@@ -1,0 +1,72 @@
+configmap.yml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm1
+data:
+  family: "abe"
+  mod_fam: "dce"
+
+
+to inject variables to pod
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d1
+spec:
+  template:
+    metadata:
+      name: pod1
+      labels:
+        app: web1
+        web: app1
+    spec:
+      containers:
+      - name: container
+        image: nginx
+        ports:
+        - containerPort: 80
+        envFrom:
+          - configMapRef:
+              name: cm1
+
+  replicas: 4
+  selector:
+    matchLabels:
+      app: web1
+      web: app1
+
+to inject particular value
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d1
+spec:
+  template:
+    metadata:
+      name: pod1
+      labels:
+        app: web1
+        web: app1
+    spec:
+      containers:
+      - name: container
+        image: nginx
+        ports:
+        - containerPort: 80
+        env:
+          - name: family
+            valueFrom:
+              configMapKeyRef:
+                name: cm1
+                key: family
+
+  replicas: 4
+  selector:
+    matchLabels:
+      app: web1
+      web: app1
+
